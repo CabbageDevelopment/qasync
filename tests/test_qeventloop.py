@@ -1046,6 +1046,22 @@ def test_run_until_complete_future(loop):
     assert loop.run_until_complete(fut) == 42
 
 
+def test_run_until_complete_resumes_task_on_quit(loop, application):
+    """Verify that a task woken by aboutToQuit resumes while the loop is running."""
+
+    async def coro():
+        quitting = asyncio.Event()
+        application.aboutToQuit.connect(quitting.set)
+        try:
+            loop.call_soon(application.quit)
+            await quitting.wait()
+            return asyncio.get_running_loop()
+        finally:
+            application.aboutToQuit.disconnect(quitting.set)
+
+    assert loop.run_until_complete(coro()) is loop
+
+
 def test_run_forever_custom_exit_code(loop, application):
     if hasattr(application, "exec"):
         orig_exec = application.exec

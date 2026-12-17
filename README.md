@@ -1,6 +1,6 @@
 # qasync
 
-[![Maintenance](https://img.shields.io/maintenance/yes/2025)](https://pypi.org/project/qasync)
+[![Maintenance](https://img.shields.io/maintenance/kinda/2026)](https://pypi.org/project/qasync)
 [![PyPI](https://img.shields.io/pypi/v/qasync)](https://pypi.org/project/qasync)
 [![PyPI - License](https://img.shields.io/pypi/l/qasync)](/LICENSE)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/qasync)](https://pypi.org/project/qasync)
@@ -24,7 +24,6 @@ import sys
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QApplication, QPushButton, QVBoxLayout, QWidget
 
-import qasync
 from qasync import QEventLoop, asyncClose, asyncSlot
 
 

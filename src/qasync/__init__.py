@@ -12,6 +12,7 @@ __all__ = ["QEventLoop", "QThreadExecutor", "asyncSlot", "asyncClose", "asyncWra
 
 import asyncio
 import contextlib
+import contextvars
 import functools
 import importlib
 import inspect
@@ -596,6 +597,9 @@ class _QEventLoop:
             self._delete_notifier(existing)
             # will get overwritten by the assignment below anyways
 
+        if context is None:
+            context = contextvars.copy_context()
+
         notifier = QtCore.QSocketNotifier(
             _fileno(fd), QtCore.QSocketNotifier.Type.Read, self.__app
         )
@@ -633,6 +637,9 @@ class _QEventLoop:
             # this is necessary to avoid race condition-like issues
             self._delete_notifier(existing)
             # will get overwritten by the assignment below anyways
+
+        if context is None:
+            context = contextvars.copy_context()
 
         notifier = QtCore.QSocketNotifier(
             _fileno(fd),

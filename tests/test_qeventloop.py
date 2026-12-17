@@ -707,6 +707,27 @@ def test_reader_writer_context(loop, sock_pair, kind):
     assert value == "given"
 
 
+@pytest.mark.parametrize("kind", ["reader", "writer"])
+def test_reader_writer_default_context(loop, sock_pair, kind):
+    """Verify that callbacks run in the context they were registered in by default."""
+    c_sock, s_sock = sock_pair
+    var = contextvars.ContextVar("var", default="unset")
+    result = loop.create_future()
+
+    def callback():
+        getattr(loop, f"_remove_{kind}")(c_sock.fileno())
+        result.set_result(var.get())
+
+    def register():
+        var.set("registered")
+        getattr(loop, f"_add_{kind}")(c_sock.fileno(), callback)
+
+    contextvars.copy_context().run(register)
+    s_sock.send(b"1")
+    value = loop.run_until_complete(asyncio.wait_for(result, timeout=1.0))
+    assert value == "registered"
+
+
 def test_remove_reader_idempotence(loop, sock_pair):
     fd = sock_pair[0].fileno()
 

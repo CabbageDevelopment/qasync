@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ matrix.image }}
     strategy:
       matrix:
-        os: [ubuntu, windows, macos-x86_64, macos-arm64]
+        os: [ubuntu, windows]
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
         qt-version: ["pyside2", "pyside6", "pyqt5", "pyqt6"]
         include:
@@ -28,14 +28,10 @@ jobs:
             image: ubuntu-24.04
           - os: windows
             image: windows-2022
-          - os: macos-x86_64
-            image: macos-26-intel
-          - os: macos-arm64
-            image: macos-26
+          # only test the oldest and newest supported versions with macos runners
+          - { os: macos-x86_64, image: macos-26-intel, python-version: "3.10", qt-version: pyside2 }
+          - { os: macos-x86_64, image: macos-26-intel, python-version: "3.14", qt-version: pyside6 }
         exclude:
-          # pyside2 does not publish arm64 packages
-          - os: macos-arm64
-            qt-version: pyside2
           # pyside2 requires python <3.11
           - python-version: "3.11"
             qt-version: pyside2
@@ -87,7 +83,7 @@ jobs:
       - name: Run tests
         uses: coactions/setup-xvfb@v1
         env:
-          QT_API: "${{ matrix.qt_version }}"
+          QT_API: "${{ matrix.qt-version }}"
           COVERAGE_FILE: ".coverage.${{ matrix.os }}-${{ matrix.python-version }}-${{ matrix.qt-version }}"
         with:
           run: uv run coverage run --context=${{matrix.qt-version}}

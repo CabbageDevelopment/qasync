@@ -464,9 +464,11 @@ class _QEventLoop:
             self.run_forever()
         finally:
             future.remove_done_callback(stop)
-        self.__app.eventDispatcher().processEvents(
-            AllEvents
-        )  # run loop one last time to process all the events
+        asyncio.events._set_running_loop(self)
+        try:
+            self.__app.eventDispatcher().processEvents(AllEvents)
+        finally:
+            asyncio.events._set_running_loop(None)
         if not future.done():
             raise RuntimeError("Event loop stopped before Future completed.")
 

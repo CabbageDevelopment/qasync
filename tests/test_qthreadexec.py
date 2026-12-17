@@ -14,20 +14,17 @@ _TestObject = type("_TestObject", (object,), {})
 
 
 @pytest.fixture
-def disable_executor_logging():
-    """
-    When running under pytest, leftover LogRecord objects
-    keep references to objects in the scope that logging was called in.
-    To avoid issues with tests targeting stale references,
-    we disable logging for QThreadExecutor and _QThreadWorker classes.
+def disable_executor_logging(monkeypatch):
+    """Prevent captured LogRecord arguments from keeping test objects alive.
+
+    Pytest can capture logs even from loggers with propagation disabled.
     """
     for cls in (qasync.QThreadExecutor, qasync._QThreadWorker):
         logger_name = cls.__qualname__
         if cls.__module__ is not None:
             logger_name = f"{cls.__module__}.{logger_name}"
         logger = logging.getLogger(logger_name)
-        logger.addHandler(logging.NullHandler())
-        logger.propagate = False
+        monkeypatch.setattr(logger, "disabled", True)
 
 
 @pytest.fixture

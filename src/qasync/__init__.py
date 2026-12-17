@@ -583,7 +583,7 @@ class _QEventLoop:
         """Get time according to event loop's clock."""
         return time.monotonic()
 
-    def _add_reader(self, fd, callback, *args):
+    def _add_reader(self, fd, callback, *args, context=None):
         """Register a callback for when a file descriptor is ready for reading."""
         self._check_closed()
 
@@ -603,7 +603,7 @@ class _QEventLoop:
         self.__log_debug("Adding reader callback for file descriptor %s", fd)
         notifier.activated["int"].connect(
             lambda *_: self.__on_notifier_ready(
-                self._read_notifiers, notifier, fd, callback, args
+                self._read_notifiers, notifier, fd, callback, args, context
             )  # noqa: C812
         )
         self._read_notifiers[fd] = notifier
@@ -622,7 +622,7 @@ class _QEventLoop:
             self._delete_notifier(notifier)
             return True
 
-    def _add_writer(self, fd, callback, *args):
+    def _add_writer(self, fd, callback, *args, context=None):
         """Register a callback for when a file descriptor is ready for writing."""
         self._check_closed()
         try:
@@ -643,7 +643,7 @@ class _QEventLoop:
         self.__log_debug("Adding writer callback for file descriptor %s", fd)
         notifier.activated["int"].connect(
             lambda *_: self.__on_notifier_ready(
-                self._write_notifiers, notifier, fd, callback, args
+                self._write_notifiers, notifier, fd, callback, args, context
             )  # noqa: C812
         )
         self._write_notifiers[fd] = notifier
@@ -676,7 +676,7 @@ class _QEventLoop:
             if notifiers.get(fd, None) is notifier:
                 notifier.setEnabled(True)
 
-    def __on_notifier_ready(self, notifiers, notifier, fd, callback, args):
+    def __on_notifier_ready(self, notifiers, notifier, fd, callback, args, context):
         if fd not in notifiers:  # pragma: no cover
             self._logger.warning(
                 "Socket notifier for fd %s is ready, even though it should "
@@ -693,7 +693,13 @@ class _QEventLoop:
         self.__log_debug("Socket notifier for fd %s is ready", fd)
         notifier.setEnabled(False)
         self.call_soon(
-            self.__notifier_cb_wrapper, notifiers, notifier, fd, callback, args
+            self.__notifier_cb_wrapper,
+            notifiers,
+            notifier,
+            fd,
+            callback,
+            args,
+            context=context,
         )
 
     @staticmethod

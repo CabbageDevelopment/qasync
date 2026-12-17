@@ -4,6 +4,7 @@
 # BSD License
 
 import asyncio
+import contextvars
 import ctypes
 import logging
 import multiprocessing
@@ -685,6 +686,25 @@ def test_add_writer_replace(loop, sock_pair):
     loop.run_until_complete(asyncio.wait_for(client_coro(), timeout=0.1))
     assert not called1
     assert called2
+
+
+@pytest.mark.parametrize("kind", ["reader", "writer"])
+def test_reader_writer_context(loop, sock_pair, kind):
+    """Verify that reader and writer callbacks run in the context they are given."""
+    c_sock, s_sock = sock_pair
+    var = contextvars.ContextVar("var", default="unset")
+    context = contextvars.copy_context()
+    context.run(var.set, "given")
+    result = loop.create_future()
+
+    def callback():
+        getattr(loop, f"_remove_{kind}")(c_sock.fileno())
+        result.set_result(var.get())
+
+    getattr(loop, f"_add_{kind}")(c_sock.fileno(), callback, context=context)
+    s_sock.send(b"1")
+    value = loop.run_until_complete(asyncio.wait_for(result, timeout=1.0))
+    assert value == "given"
 
 
 def test_remove_reader_idempotence(loop, sock_pair):

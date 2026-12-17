@@ -83,7 +83,7 @@ jobs:
       - name: Run tests
         uses: coactions/setup-xvfb@v1
         env:
-          QT_API: "${{ matrix.qt_version }}"
+          QT_API: "${{ matrix.qt-version }}"
           COVERAGE_FILE: ".coverage.${{ matrix.os }}-${{ matrix.python-version }}-${{ matrix.qt-version }}"
         with:
           run: uv run coverage run --context=${{matrix.qt-version}}

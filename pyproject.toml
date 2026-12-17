@@ -37,7 +37,7 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-version = "0.28.0"
+version = "0.29.0"
 
 dependencies = []
 

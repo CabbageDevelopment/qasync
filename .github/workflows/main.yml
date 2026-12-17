@@ -21,7 +21,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu, windows]
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
         qt-version: ["pyside2", "pyside6", "pyqt5", "pyqt6"]
         include:
           - os: ubuntu
@@ -30,7 +30,7 @@ jobs:
             image: windows-2022
           # only test the oldest and newest supported versions with macos runners
           - { os: macos-x86_64, image: macos-26-intel, python-version: "3.10", qt-version: pyside2 }
-          - { os: macos-x86_64, image: macos-26-intel, python-version: "3.14", qt-version: pyside6 }
+          - { os: macos-x86_64, image: macos-26-intel, python-version: "3.15", qt-version: pyside6 }
         exclude:
           # pyside2 requires python <3.11
           - python-version: "3.11"
@@ -40,6 +40,8 @@ jobs:
           - python-version: "3.13"
             qt-version: pyside2
           - python-version: "3.14"
+            qt-version: pyside2
+          - python-version: "3.15"
             qt-version: pyside2
           # pyside6 and pyqt6 require python >=3.9
           - python-version: "3.8"

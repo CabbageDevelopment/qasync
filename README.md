@@ -81,7 +81,7 @@ More detailed examples can be found in the [examples](./examples/) directory.
 
 ## Requirements
 
-- Python >=3.8, <3.14
+- Python >=3.8, <3.16
 - PyQt5/PyQt6 or PySide2/PySide6
 
 `qasync` is tested on Ubuntu, Windows and MacOS.

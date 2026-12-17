@@ -3,6 +3,7 @@
 # © 2014 Arve Knudsen <arve.knudsen@gmail.com>
 # BSD License
 import logging
+import sys
 import threading
 import weakref
 from concurrent.futures import Future, TimeoutError
@@ -72,6 +73,10 @@ def test_submit_after_shutdown(shutdown_executor):
         shutdown_executor.submit(None)
 
 
+@pytest.mark.skipif(
+    sys.version_info >= (3, 15),
+    reason="Recursion limit is not enforced, see python/cpython#155151",
+)
 def test_stack_recursion_limit(executor):
     # Test that worker threads have sufficient stack size for the default
     # sys.getrecursionlimit. If not this should fail with SIGSEGV or SIGBUS

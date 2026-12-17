@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Coverage for tests/test_qeventloop.py: 92%</title>
+    <title>Coverage for tests/test_qeventloop.py: 94%</title>
     <link rel="icon" sizes="32x32" href="favicon_32_cb_58284776.png">
     <link rel="stylesheet" href="style_cb_6b508a39.css" type="text/css">
     <script src="coverage_html_cb_6fb7b396.js" defer></script>
@@ -12,7 +12,7 @@
     <div class="content">
         <h1>
             <span class="text">Coverage for </span><b>tests/test_qeventloop.py</b>:
-            <span class="pc_cov">92%</span>
+            <span class="pc_cov">94%</span>
         </h1>
         <aside id="help_panel_wrapper">
             <input id="help_panel_state" type="checkbox">
@@ -55,8 +55,8 @@
         </aside>
         <h2>
             <span class="text">676 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">623<span class="text"> run</span></button>
-            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">53<span class="text"> missing</span></button>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">634<span class="text"> run</span></button>
+            <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">42<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">3<span class="text"> excluded</span></button>
         </h2>
         <p class="text">
@@ -64,8 +64,8 @@
             <a id="indexLink" class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a id="nextFileLink" class="nav" href="z_a44f0ac069e85531_test_qthreadexec_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
-            <a class="nav" href="https://coverage.readthedocs.io/en/7.10.6">coverage.py v7.10.6</a>,
-            created at 2025-09-24 01:37 +0000
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.11.0">coverage.py v7.11.0</a>,
+            created at 2026-12-17 18:08 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -1134,16 +1134,16 @@
     <p class="run"><span class="n"><a id="t1052" href="#t1052">1052</a></span><span class="t">        <span class="key">def</span> <span class="nam">run</span><span class="op">(</span><span class="nam">self</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t1053" href="#t1053">1053</a></span><span class="t">            <span class="com"># provide a parent object for temporary objects that belongs</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t1054" href="#t1054">1054</a></span><span class="t">            <span class="com"># to the thread</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1055" href="#t1055">1055</a></span><span class="t">            <span class="nam">self</span><span class="op">.</span><span class="nam">owner</span> <span class="op">=</span> <span class="nam">QtCore</span><span class="op">.</span><span class="nam">QObject</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1056" href="#t1056">1056</a></span><span class="t">            <span class="nam">parent</span> <span class="op">=</span> <span class="nam">self</span><span class="op">.</span><span class="nam">owner</span> <span class="key">if</span> <span class="nam">qtparent</span> <span class="key">else</span> <span class="key">None</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1057" href="#t1057">1057</a></span><span class="t">            <span class="key">if</span> <span class="key">not</span> <span class="nam">qtparent</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1058" href="#t1058">1058</a></span><span class="t">                <span class="key">with</span> <span class="nam">pytest</span><span class="op">.</span><span class="nam">raises</span><span class="op">(</span><span class="nam">RuntimeError</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1059" href="#t1059">1059</a></span><span class="t">                    <span class="nam">self</span><span class="op">.</span><span class="nam">loop</span> <span class="op">=</span> <span class="nam">qasync</span><span class="op">.</span><span class="nam">QEventLoop</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">qtparent</span><span class="op">=</span><span class="nam">parent</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1060" href="#t1060">1060</a></span><span class="t">                <span class="key">return</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1055" href="#t1055">1055</a></span><span class="t">            <span class="nam">self</span><span class="op">.</span><span class="nam">owner</span> <span class="op">=</span> <span class="nam">QtCore</span><span class="op">.</span><span class="nam">QObject</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1056" href="#t1056">1056</a></span><span class="t">            <span class="nam">parent</span> <span class="op">=</span> <span class="nam">self</span><span class="op">.</span><span class="nam">owner</span> <span class="key">if</span> <span class="nam">qtparent</span> <span class="key">else</span> <span class="key">None</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1057" href="#t1057">1057</a></span><span class="t">            <span class="key">if</span> <span class="key">not</span> <span class="nam">qtparent</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1058" href="#t1058">1058</a></span><span class="t">                <span class="key">with</span> <span class="nam">pytest</span><span class="op">.</span><span class="nam">raises</span><span class="op">(</span><span class="nam">RuntimeError</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1059" href="#t1059">1059</a></span><span class="t">                    <span class="nam">self</span><span class="op">.</span><span class="nam">loop</span> <span class="op">=</span> <span class="nam">qasync</span><span class="op">.</span><span class="nam">QEventLoop</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">qtparent</span><span class="op">=</span><span class="nam">parent</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1060" href="#t1060">1060</a></span><span class="t">                <span class="key">return</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t1061" href="#t1061">1061</a></span><span class="t">            <span class="key">else</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1062" href="#t1062">1062</a></span><span class="t">                <span class="nam">self</span><span class="op">.</span><span class="nam">loop</span> <span class="op">=</span> <span class="nam">qasync</span><span class="op">.</span><span class="nam">QEventLoop</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">qtparent</span><span class="op">=</span><span class="nam">parent</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1063" href="#t1063">1063</a></span><span class="t">            <span class="nam">asyncio</span><span class="op">.</span><span class="nam">set_event_loop</span><span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">loop</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1064" href="#t1064">1064</a></span><span class="t">            <span class="nam">asyncio</span><span class="op">.</span><span class="nam">run</span><span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">coro</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1062" href="#t1062">1062</a></span><span class="t">                <span class="nam">self</span><span class="op">.</span><span class="nam">loop</span> <span class="op">=</span> <span class="nam">qasync</span><span class="op">.</span><span class="nam">QEventLoop</span><span class="op">(</span><span class="nam">self</span><span class="op">,</span> <span class="nam">qtparent</span><span class="op">=</span><span class="nam">parent</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1063" href="#t1063">1063</a></span><span class="t">            <span class="nam">asyncio</span><span class="op">.</span><span class="nam">set_event_loop</span><span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">loop</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1064" href="#t1064">1064</a></span><span class="t">            <span class="nam">asyncio</span><span class="op">.</span><span class="nam">run</span><span class="op">(</span><span class="nam">self</span><span class="op">.</span><span class="nam">coro</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t1065" href="#t1065">1065</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1066" href="#t1066">1066</a></span><span class="t">        <span class="key">def</span> <span class="nam">join</span><span class="op">(</span><span class="nam">self</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1067" href="#t1067">1067</a></span><span class="t">            <span class="key">if</span> <span class="nam">self</span><span class="op">.</span><span class="nam">loop</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
@@ -1154,8 +1154,8 @@
     <p class="run"><span class="n"><a id="t1072" href="#t1072">1072</a></span><span class="t">    <span class="nam">event</span> <span class="op">=</span> <span class="nam">threading</span><span class="op">.</span><span class="nam">Event</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t1073" href="#t1073">1073</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1074" href="#t1074">1074</a></span><span class="t">    <span class="key">async</span> <span class="key">def</span> <span class="nam">coro</span><span class="op">(</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1075" href="#t1075">1075</a></span><span class="t">        <span class="key">await</span> <span class="nam">asyncio</span><span class="op">.</span><span class="nam">sleep</span><span class="op">(</span><span class="num">0.1</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="mis show_mis"><span class="n"><a id="t1076" href="#t1076">1076</a></span><span class="t">        <span class="nam">event</span><span class="op">.</span><span class="nam">set</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1075" href="#t1075">1075</a></span><span class="t">        <span class="key">await</span> <span class="nam">asyncio</span><span class="op">.</span><span class="nam">sleep</span><span class="op">(</span><span class="num">0.1</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1076" href="#t1076">1076</a></span><span class="t">        <span class="nam">event</span><span class="op">.</span><span class="nam">set</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t1077" href="#t1077">1077</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1078" href="#t1078">1078</a></span><span class="t">    <span class="nam">thread</span> <span class="op">=</span> <span class="nam">CoroutineExecutorThread</span><span class="op">(</span><span class="nam">coro</span><span class="op">(</span><span class="op">)</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t1079" href="#t1079">1079</a></span><span class="t">    <span class="nam">thread</span><span class="op">.</span><span class="nam">start</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
@@ -1185,8 +1185,8 @@
             <a class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a class="nav" href="z_a44f0ac069e85531_test_qthreadexec_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
-            <a class="nav" href="https://coverage.readthedocs.io/en/7.10.6">coverage.py v7.10.6</a>,
-            created at 2025-09-24 01:37 +0000
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.11.0">coverage.py v7.11.0</a>,
+            created at 2026-12-17 18:08 +0000
         </p>
     </div>
 </footer>

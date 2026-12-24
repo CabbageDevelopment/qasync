@@ -6,6 +6,7 @@
 import asyncio
 import contextvars
 import ctypes
+import gc
 import logging
 import multiprocessing
 import os
@@ -14,6 +15,7 @@ import subprocess
 import sys
 import threading
 import time
+import weakref
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from unittest import mock
 
@@ -908,6 +910,138 @@ def test_async_slot(loop):
             excepthook.assert_not_called()
 
     loop.run_until_complete(main())
+
+
+def test_async_slot_direct_call(loop):
+    started = asyncio.Event()
+
+    class Receiver(QtCore.QObject):
+        @qasync.asyncSlot(int)
+        async def slot(self, value):
+            if value < 0:
+                raise ValueError(value)
+            if value == 0:
+                started.set()
+                await loop.create_future()
+            return 2 * value
+
+    async def main():
+        receiver = Receiver()
+        assert await receiver.slot(21) == 42
+        with mock.patch.object(sys, "excepthook") as hook:
+            task = receiver.slot(0)
+            await started.wait()
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            hook.assert_not_called()
+
+            with pytest.raises(ValueError) as error:
+                await receiver.slot(-1)
+            hook.assert_called_once()
+            assert hook.call_args[0][1] is error.value
+
+            results = await asyncio.gather(
+                receiver.slot(1), receiver.slot(-2), return_exceptions=True
+            )
+            assert results[0] == 2
+            assert isinstance(results[1], ValueError)
+            assert hook.call_count == 2
+
+            hook.side_effect = RuntimeError("broken hook")
+            with mock.patch.object(loop, "call_exception_handler") as handler:
+                with pytest.raises(ValueError):
+                    await receiver.slot(-3)
+                handler.assert_called_once()
+                assert handler.call_args[0][0]["exception"] is hook.side_effect
+
+    loop.run_until_complete(asyncio.wait_for(main(), timeout=1))
+
+
+def test_async_slot_signal_keeps_task_alive(loop):
+    started = loop.create_future()
+
+    @qasync.asyncSlot()
+    async def slot():
+        started.set_result(weakref.ref(asyncio.current_task()))
+        # No external reference to the future should keep this task alive.
+        await loop.create_future()
+
+    async def main():
+        sig = qasync._make_signaller(QtCore)
+        sig.signal.connect(slot)
+        sig.signal.emit()
+        task_ref = await started
+        gc.collect()
+        task = task_ref()
+        assert task is not None
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert task not in qasync.background_tasks
+
+    loop.run_until_complete(asyncio.wait_for(main(), timeout=1))
+
+
+@pytest.mark.parametrize(
+    "cancel", [False, True], ids=["wrapped-signal", "cancel-cleanup"]
+)
+def test_async_slot_task_factory(loop, monkeypatch, cancel):
+    ready = asyncio.Event()
+    refs, hooks, diagnostics, calls = [], [], [], []
+    monkeypatch.setattr(sys, "excepthook", lambda kind, *_: hooks.append(kind))
+    loop.set_exception_handler(lambda _, ctx: diagnostics.append(ctx["message"]))
+
+    @qasync.asyncSlot()
+    async def slot():
+        calls.append(1)
+        raise ValueError("slot failed")
+
+    def factory(loop, coro, **kwargs):
+        async def forward():
+            return await inner
+
+        async def cleanup():
+            try:
+                return await coro
+            finally:
+                ready.set()
+                await loop.create_future()
+
+        if cancel:
+            task = asyncio.Task(cleanup(), loop=loop, **kwargs)
+        else:
+            inner = asyncio.Task(coro, loop=loop, **kwargs)
+            task = asyncio.Task(forward(), loop=loop, **kwargs)
+            task.add_done_callback(lambda _: ready.set())
+        refs.append(weakref.ref(task))
+        return task
+
+    async def main():
+        button = qasync.QtWidgets.QPushButton()
+        button.clicked.connect(slot)
+        previous = loop.get_task_factory()
+        loop.set_task_factory(factory)
+        try:
+            if cancel:
+                task = slot()
+            else:
+                button.click()
+        finally:
+            loop.set_task_factory(previous)
+        await ready.wait()
+        if cancel:
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+
+    loop.run_until_complete(asyncio.wait_for(main(), timeout=1))
+    # The callback resuming main() may itself hold the cancelled task.
+    gc.collect()
+    assert calls == [1]
+    assert hooks == [ValueError]
+    assert not diagnostics
+    assert len(refs) == 1 and refs[0]() is None
 
 
 def test_async_close(loop, application):

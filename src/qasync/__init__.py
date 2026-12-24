@@ -901,13 +901,57 @@ def asyncClose(fn):
 
 
 def asyncSlot(*args, **kwargs):
-    """Make a Qt async slot run on asyncio loop."""
+    """Schedule a Qt slot on the asyncio loop and return its task.
 
-    async def _error_handler(fn, args, kwargs):
-        try:
-            await fn(*args, **kwargs)
-        except Exception:
-            sys.excepthook(*sys.exc_info())
+    Direct callers can await the result or cancel the task. Slot errors go
+    to sys.excepthook even when awaited. Cancellation itself is silent.
+    If a task factory replaces a reported error, the loop's exception
+    handler receives the new error.
+    """
+
+    def _schedule(fn, args, kwargs):
+        reported = None
+
+        async def run_slot():
+            nonlocal reported
+            try:
+                return await fn(*args, **kwargs)
+            except Exception as exc:
+                reported = exc
+                try:
+                    sys.excepthook(*sys.exc_info())
+                except Exception as error:
+                    asyncio.get_running_loop().call_exception_handler(
+                        {
+                            "message": "Error in asyncSlot sys.excepthook",
+                            "exception": error,
+                        }
+                    )
+                raise
+
+        def slot_done(task):
+            nonlocal reported
+            background_tasks.discard(task)
+            # Break the reference cycle through the slot's traceback.
+            original, reported = reported, None
+            if original is None or task.cancelled():
+                return
+            # Qt ignores the return value. Retrieve the reported error from
+            # the future returned by the factory, which may wrap run_slot.
+            error = task.exception()
+            if error is not None and error is not original:
+                task.get_loop().call_exception_handler(
+                    {
+                        "message": "Task factory replaced an asyncSlot exception",
+                        "exception": error,
+                        "future": task,
+                    }
+                )
+
+        task = asyncio.create_task(run_slot())
+        background_tasks.add(task)
+        task.add_done_callback(slot_done)
+        return task
 
     def outer_decorator(fn):
         @Slot(*args, **kwargs)
@@ -930,10 +974,7 @@ def asyncSlot(*args, **kwargs):
                             "asyncSlot was not callable from Signal. Potential signature mismatch."
                         )
                 else:
-                    task = asyncio.create_task(_error_handler(fn, args, kwargs))
-                    background_tasks.add(task)
-                    task.add_done_callback(background_tasks.discard)
-                    return
+                    return _schedule(fn, args, kwargs)
 
         return wrapper
 

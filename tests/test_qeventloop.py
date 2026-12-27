@@ -6,7 +6,9 @@
 import asyncio
 import contextvars
 import ctypes
+import gc
 import logging
+import math
 import multiprocessing
 import os
 import socket
@@ -14,6 +16,7 @@ import subprocess
 import sys
 import threading
 import time
+import weakref
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from unittest import mock
 
@@ -281,6 +284,35 @@ def test_call_later_must_be_callable(loop):
     not_callable = object()
     with pytest.raises(TypeError):
         loop.call_soon(not_callable)
+
+
+@pytest.mark.parametrize("cancel", [True, False])
+def test_call_later_infinite_delay(loop, cancel):
+    """Keep the callback pending until cancellation or loop shutdown."""
+    callback = mock.Mock()
+    ref = weakref.ref(loop.call_later(math.inf, callback))
+
+    gc.collect()
+    loop.run_until_complete(asyncio.sleep(0))
+    callback.assert_not_called()
+    handle = ref()
+    assert handle is not None
+    assert not handle.cancelled()
+
+    if cancel:
+        handle.cancel()
+        assert handle.cancelled()
+    else:
+        loop.close()
+    del handle
+    gc.collect()
+    assert ref() is None
+
+
+def test_call_later_infinite_delay_after_closing(loop):
+    loop.close()
+    with pytest.raises(RuntimeError):
+        loop.call_later(math.inf, lambda: None)
 
 
 def test_call_at(loop):

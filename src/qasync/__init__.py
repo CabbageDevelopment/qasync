@@ -18,6 +18,7 @@ import importlib
 import inspect
 import itertools
 import logging
+import math
 import os
 import sys
 import time
@@ -268,6 +269,14 @@ def _make_signaller(qtimpl_qtcore, *args):
     return Signaller()
 
 
+class _InfiniteHandle(asyncio.Handle):
+    """An infinitely delayed callback needs no Qt timer."""
+
+    def cancel(self):
+        self._loop._infinite_handles.discard(self)
+        super().cancel()
+
+
 @with_logger
 class _SimpleTimer(QtCore.QObject):
     def __init__(self):
@@ -381,6 +390,7 @@ class _QEventLoop:
         self._read_notifiers = {}
         self._write_notifiers = {}
         self._timer = _SimpleTimer()
+        self._infinite_handles = set()
         self.qtparent = qtparent or self.__app
 
         self.__call_soon_signaller = signaller = _make_signaller(QtCore, object, tuple)
@@ -530,6 +540,7 @@ class _QEventLoop:
 
         # Stop timers first to avoid late invocations during teardown
         self._timer.stop()
+        self._infinite_handles.clear()
         try:
             self._timer.deleteLater()
         except Exception:  # pragma: no cover
@@ -564,6 +575,13 @@ class _QEventLoop:
             args,
             delay,
         )
+
+        if delay == math.inf:
+            self._check_closed()
+            # Keep sleeping tasks alive even if their caller drops the handle.
+            handle = _InfiniteHandle(callback, args, self, context=context)
+            self._infinite_handles.add(handle)
+            return handle
 
         if sys.version_info >= (3, 7):
             return self._add_callback(
